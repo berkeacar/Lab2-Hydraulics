@@ -30,6 +30,7 @@ public class TestExampleExt {
 		sinkA = new Sink("sink A");
 		s.addElement(sinkA);
 		sinkB = new Sink("sink B");
+		s.addElement(sinkB);
 
 		// Create a multi-split and some additional sink
 		ms = new Multisplit("MS",3);
