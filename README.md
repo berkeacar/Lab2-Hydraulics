@@ -13,6 +13,8 @@ A hydraulic system is composed of elements (of different types) connected to eac
 
 A system is represented by an object of class `HSystem` that allows adding new elements through the method `addElement()` that accepts as argument an object of class `Element` and adds it to the system components.
 
+The method `size()` returns the number of elements added so far to the system.
+
 By means of method `getElements()` it is possible to get an array containing all and only the elements that compose the system.
 
 Hints:
@@ -82,26 +84,7 @@ Hints:
 - 👉 Assume that the number of proportions passed to the method is equal to the number of outputs and that their sum is `1.0`.
 
 
-## R6. Visualization
-
-Method `layout()` in class `HSystem` returns a string containing the layout of the system using ASCII characters and spacing.
-
-Each element is printed in the form `"[name]Type"`, where *name* is the name of the element and *Type* is the class of the element. The connection between the output of one element and the input of another is represented by the symbol `"->"`, while the absence of a connected element at the output is represented by `"*"`. In the case of multiple elements connected downstream of an element, the character `"+"` is used, and the first connection is reported on the same line. In subsequent lines, `"+"` is repeated (vertically aligned with the first) and then the other connections are reported. The rows that separate the multiple connections (at least one, but there could be more if there are other elements downstream with multiple outputs) are marked with the character `"|"` vertically aligned with `"+"`.
-
-For instance, a system composed of a `Source`, connected to a `Tap`, that is connected to a `Split` whose outputs are connected to `Sink`s, would return a layout like the following one:
-
-```
-[Src]Source -> [R]Tap -> [T]Split +-> [sink A]Sink
-                                  | 
-                                  +-> [sink B]Sink
-```
-
-Hints:
-
-- 👉 Remember that the system might be incomplete, i.e., some elements' outputs might not be connected to any element.
-
-
-## R7. Element removal
+## R6. Element removal
 
 Method `deleteElement()` of class `HSystem` deletes from the system a previously added element; the method takes as input parameter the name of element to be deleted.
 
@@ -109,7 +92,15 @@ If such an element is `Split` or a `Multisplit` having more than one output conn
 
 Otherwise, (i.e., `Split` or `Multisplit` with at most one output connected or any other element type), the element is removed from the system, and if the element to be removed is connected to other elements in input or output, connections must be modified appropriately so that the upstream element is connected to the downstream one. In this case the method returns `true`.
 
-Taking the example from [R6](#r6-visualization), the layout after deleting the `Tap` "R" should be like the following one:
+For instance starting from the following system:
+
+```
+[Src]Source -> [R]Tap -> [T]Split +-> [sink A]Sink
+                                  | 
+                                  +-> [sink B]Sink
+```
+
+deleting the `Tap` "R" should produce the following system:
 
 ```
 [Src]Source -> [T]Split +-> [sink A]Sink
@@ -117,7 +108,7 @@ Taking the example from [R6](#r6-visualization), the layout after deleting the `
                         +-> [sink B]Sink
 ```
 
-## R8. Maximum flow rate and related alarms
+## R7. Maximum flow rate and related alarms
 
 The class `Element` has a method `setMaxFlow()`, which takes as input parameter a real number, representing the maximum flow rate of an element. If an element takes in input a flow greater than its max flow rate, the element is in danger of breaking down. For `Source` objects, since they do not have any input, calls to the `setMaxFlow()` method should not have any effect.
 
@@ -125,7 +116,7 @@ The `HSystem` class contains an overload of method `simulate()`, that accepts an
 The method accepts as first argument and object implementing the `SimulationObserver` interface. 
 Whenever an element's input flow is greater than its maximum allowed flow, the simulation calls the method `notifyFlowError()` of the observer to notify an error. The notification method accepts as arguments the element type (class name), the name, the input flow, and the maximum flow rate.
 
-## R9. Fluent builder
+## R8. Fluent builder
 
 The class `HBuilder` implements a builder that using method chaining provides a [Fluent API](https://www.martinfowler.com/bliki/FluentInterface.html).
 
@@ -191,4 +182,4 @@ Concerning the maximum flow, the method `maxFlow()` can be used after an element
 
 ---
 
-Version 1.1.1 - 2024-04-06
+Version 2.0.0 - 2025-03-16

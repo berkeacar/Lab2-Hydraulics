@@ -72,4 +72,28 @@ public abstract class Element {
 	public void setMaxFlow(double maxFlow) {
 		// does nothing by default
 	}
+
+	protected static String pad(String current, String down){
+		int n = current.length();
+		final String fmt = "\n%"+n+"s";
+		return current + down.replace("\n", fmt.formatted("") );
+	}
+
+	@Override
+	public String toString(){
+		String res = "[%s] ".formatted(getName());
+		Element[] out = getOutputs();
+		if( out != null){
+			StringBuilder buffer = new StringBuilder();
+			for(int i=0; i<out.length; ++i) {
+				if(i>0) buffer.append("\n");
+				if (out[i] == null) buffer.append("+-> *");
+				else buffer.append(pad("+-> ", out[i].toString()));
+			}
+			res = pad(res,buffer.toString());
+		}
+		return res;
+	}
+
+
 }
