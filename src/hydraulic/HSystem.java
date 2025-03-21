@@ -16,7 +16,17 @@ public class HSystem {
 	public void addElement(Element elem){
 		//TODO: to be implemented
 	}
-	
+
+	/**
+	 * returns the number of element currently present in the system
+	 * 
+	 * @return count of elements
+	 */
+	public int size() {
+        // TODO: to be implemented
+		return -1;
+    }
+
 	/**
 	 * returns the element added so far to the system
 	 * 
@@ -44,16 +54,8 @@ public class HSystem {
 		//TODO: to be implemented
 	}
 
-// R6
-	/**
-	 * Prints the layout of the system starting at each Source
-	 */
-	public String layout(){
-		//TODO: to be implemented
-		return null;
-	}
 
-// R7
+// R6
 	/**
 	 * Deletes a previously added element 
 	 * with the given name from the system
@@ -63,7 +65,7 @@ public class HSystem {
 		return false;
 	}
 
-// R8
+// R7
 	/**
 	 * starts the simulation of the system; if {@code enableMaxFlowCheck} is {@code true},
 	 * checks also the elements maximum flows against the input flow
@@ -78,7 +80,7 @@ public class HSystem {
 		//TODO: to be implemented
 	}
 
-// R9
+// R8
 	/**
 	 * creates a new builder that can be used to create a 
 	 * hydraulic system through a fluent API 

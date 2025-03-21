@@ -13,6 +13,8 @@ Un sistema idraulico è composto da elementi di vario tipo connessi tra loro (tr
 
 Un sistema idraulico è rappresentato da un oggetto di classe `HSystem`; questa classe permette di aggiungere nuovi elementi tramite il metodo `addElement()`, il quale riceve come parametro un `Element` e lo aggiunge ai componenti che formano il sistema idraulico.
 
+Il metodo `size()` restituisce il numero di elementi aggiunti sinora al sistema.
+
 Tramite il metodo `getElements()` è possibile ottenere un array contenente tutti e soli gli elementi presenti nel sistema, questo metodo restituisce un array di `Element`.
 
 Tutti gli elementi hanno un nome che può essere letto tramite il metodo `getName()`.
@@ -62,6 +64,11 @@ Suggerimenti:
 
 - **Attenzione**: non è richiesto di implementare l'interfaccia `SimulationObserver` ma solamente usarla; per scopi di verifica viene fornito un esempio di implementazione (la classe `PrintingObserver`) che semplicemente stampa su console le notifiche.
 
+---
+
+### Requisiti aggiuntivi
+
+---
 
 ## R5. Multi-split
 
@@ -78,27 +85,7 @@ Suggerimenti:
 - 👉 Si assuma che il numero di proporzioni passate al metodo sia pari al numero di uscite e che la loro somma sia pari a `1.0`.
 
 
-
-## R6. Visualizzazione
-
-Il metodo `layout()` della classe `HSystem` restituisce una stringa che contiene la disposizione degli element del sistema utilizzando caratteri ASCII e opportune spaziature.
-
-Ogni elemento viene stampato nella forma `"[name]Type"` dove *name* è il nome dell'elemento e *Type* è la classe dell'elemento. La connessione tra uscita di un elemento e ingresso di un altro è rappresentata dal simbolo `"->"` mentre l'assenza di un elemento connesso in uscita è rappresentata da `"*"`. Nel caso di più elementi connessi a valle di un elemento si usa il carattere `"+"` e si riporta la prima connessione sulla stessa riga, e in righe successive si ripete `"+"` (allineato verticalmente al primo) e poi si riportano le altre connessioni. Le righe che separano le connessioni multiple (almeno una, ma potrebbero essere più di una se a valle ci sono altri elementi con uscite multiple) si riporta il carattere `"|"` allineato verticalmente a `"+"`.
-
-Per esempio, un sistema composto da una `Source` connessa a un `Tap`, che è connesso a uno `Split` le cui uscite sono connesse a due `Sink`, avrebbe un layout simile al seguente:
-
-```
-[Src]Source -> [R]Tap -> [T]Split +-> [sink A]Sink
-                                  |
-                                  +-> [sink B]Sink 
-```
-
-Suggerimenti:
-
-- 👉 Si tenga presente che il sistema potrebbe non essere completo, ovvero alcune uscite di elementi potrebbero non essere connesse ad alcun elemento.
-
-
-## R7. Eliminazione elementi
+## R6. Eliminazione elementi
 
 Il metodo `deleteElement()` della classe `HSystem` permette di eliminare un elemento precedentemente aggiunto al sistema; il metodo accetta come parametro il nome dell'elemento da eliminare.
 
@@ -106,7 +93,15 @@ Se l'elemento è uno `Split` o un `Multisplit` con più di una uscita connessa, 
 
 Altrimenti (`Split` o `Multisplit` con al più una uscita connessa oppure un altro tipo di elemento) l'elemento viene rimosso dal sistema e, se l'elemento da eliminare è connesso ad altri elementi in ingresso e/o in uscita, occorre modificare le connessioni di conseguenza in modo che l'elemento a monte sia connesso a quello a valle. In questo secondo caso il metodo restituisce `true`. 
 
-Riprendendo l'esempio in [R6](#r6-visualizzazione), il layout dopo l'eliminazione di `R` deve essere il seguente:
+Ad esempio questo sistema
+
+```
+[Src]Source -> [R]Tap -> [T]Split +-> [sink A]Sink
+                                  |
+                                  +-> [sink B]Sink 
+```
+
+dopo l'eliminazione di `R` dovrebbe diventare il seguente:
 
 ```
 [Src]Source -> [T]Split +-> [sink A]Sink
@@ -115,14 +110,14 @@ Riprendendo l'esempio in [R6](#r6-visualizzazione), il layout dopo l'eliminazion
 ```
 
 
-## R8. Portata massima elementi e allarmi
+## R7. Portata massima elementi e allarmi
 
 La classe Element offre il metodo `setMaxFlow()`, che accetta come parametro un numero reale che rappresenta la portata massima di un elemento. Se un elemento riceve una portata in ingresso maggiore della portata massima, l'elemento rischia di rompersi. Per gli oggetti di classe `Source`, non avendo questi ultimi alcun ingresso, le chiamate al metodo `setMaxFlow()` non devono sortire alcun effetto.
 
 La classe `HSystem` contiene un overload del metodo `simulate()` che accetta come parametro il valore booleano `enableMaxFlowCheck`: se quest'ultimo è settato a vero, occorre effettuare i controlli sulla portata massima. Il metodo accetta come primo parametro un oggetto che implementa l'interfaccia `SimulationObserver`; quando l'input flow di un elemento è maggiore del suo flusso massimo consentito, occorre notificare l'errore invocando il metodo `notifyFlowError()` dell'osservatore, passando il tipo di elemento (nome della classe), il nome dell'elemento, il flusso in ingresso e la sua portata massima.
 
 
-## R9. Fluent builder
+## R8. Fluent builder
 
 La classe `HBuilder` implementa un *builder* che usa la concatenazione di metodi per fornire una [Fluent API](https://www.martinfowler.com/bliki/FluentInterface.html).
 
@@ -189,4 +184,4 @@ Infine, per il controllo dei flussi massimi, il metodo `maxFlow()` può essere u
 
 ---
 
-Versione 1.1.0 - 2024-03-18
+Versione 2.0.0 - 2025-03-16

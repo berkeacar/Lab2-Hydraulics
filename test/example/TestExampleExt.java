@@ -66,24 +66,13 @@ public class TestExampleExt {
 
 	@Test
 	public void testR6(){
-		// show the layout of the system
-		String layout = s.layout();
-		System.out.println(layout);
-		assertNotNull("Missing layout", layout);
-		assertTrue("Should start with the Src", layout.startsWith("[Src"));
-		assertTrue("Should includes Sink B", layout.indexOf("sink B")>0);		
+		// delete the tap
+		s.deleteElement("R");
+		assertSame("Output of src should be t.",ms,src.getOutput());
 	}
 
 	@Test
 	public void testR7(){
-		// delete the tap
-		s.deleteElement("R");
-		System.out.println(s.layout());
-		assertSame("Output of src should be t",ms,src.getOutput());
-	}
-
-	@Test
-	public void testR8(){
 		src.setFlow(20);
 		r.setOpen(true);
 		ms.setProportions(.25,.35,.40);
@@ -97,16 +86,16 @@ public class TestExampleExt {
 		sinkD.setMaxFlow(8);
 		PrintingObserver obs = new PrintingObserver();
 		s.simulate(obs,true);
-		assertEquals("Missing some simulation notification", 8, obs.getCount());
+		assertEquals("Missing some simulation notification.", 8, obs.getCount());
 		assertEquals("Error notification not received", 1, obs.getErrorCount());
 	}
 
 	@Test
-	public void testR9(){
+	public void testR8(){
 		double flow = 100.0;
 		double[] props = {0.25,0.35,0.40};
 
-		HSystem s = HSystem.build().
+		HSystem hs = HSystem.build().
 		addSource("Src").withFlow(flow).
 		linkToMultisplit("MS",3).withPropotions(props).withOutputs().
 			linkToSplit("T").withOutputs().
@@ -117,10 +106,19 @@ public class TestExampleExt {
 			then().linkToSink("S4").
 		complete();
 
-		assertNotNull("Builder did not return any system", s);
+		assertNotNull("Builder did not return any system.", hs);
+
+		assertEquals("Wrong number of elements in system " + hs, 7, hs.size());
+
+		for(Element e : hs.getElements()){
+			if("MS".equals(e.getName())){
+				assertEquals("Wring number of outputs in multi-split.",
+							 3, e.getOutputs().length);
+			}
+		}
 
 		PrintingObserver obs = new PrintingObserver();
-		s.simulate(obs);
+		hs.simulate(obs);
 		assertTrue("Expected at least 7 notifications but received just " + obs.getCount(), 
 				   obs.getCount() >= 7);
 	}
