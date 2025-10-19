@@ -15,23 +15,24 @@ A system is represented by an object of class `HSystem` that allows adding new e
 
 The method `size()` returns the number of elements added so far to the system.
 
-By means of method `getElements()` it is possible to get an array containing all and only the elements that compose the system.
+By means of method `getElements()` it is possible to get an array containing all and only the elements that compose the system in the same order of insertion.
 
 Hints:
 
 - 👉 You can safely assume that the maximum number of elements in a system is `100`.
+- 👉 You can safely assume that any element is added at most once.
 
 
 ## R2. Simple elements
 
 The simple elements are represented by the classes `Source`, `Tap`, and `Sink`.
 
-All elements have a name that can be read through the getter method `getName()`. 
+All elements have a name that can be read through the getter method `getName()`.
 
 It is possible to connect the output of an element to the input of another element by means of the method `connect()` that accepts as argument the element whose input should be connected to the output of the subject: `a.connect(b);` connects the output of element `a` to the input of element `b`.  
-The invocation of method `connect()` on a `Sink` object has no effect.
+The invocation of method `connect()` on a `Sink` object has no effect.  If invoked on an already connected output it overwrites the previous value.
 
-Given an element, it is possible to know to which other output element it is connected by means of the method `getOutput()` that returns an `Element` object.
+Given an element, it is possible to know to which other output element it is connected by means of the method `getOutput()` that returns an `Element` object. For a `Sink` it returns `null`.
 
 
 ## R3. Complex elements
@@ -42,6 +43,7 @@ For this class, it is possible to know which elements are connected to the outpu
 
 
 ## R4. Simulation
+
 Given a valid system, i.e. a tree with a source as the root and where each path ends with a sink, it is possible to compute flow and how it is split among the distinct paths.
 
 The computation takes place into two phases: in the first phase the parameters of the elements belonging to the system are defined, in the second phase the actual simulation starts.
@@ -53,9 +55,9 @@ During the first setup phase it is possible to:
 
 For the T split the input flow is divided into two equal output flows (each a half of the input flow).
 
-The `simulate()` method of class `HSystem`, performs the flow computations for each element in the system starting from each source (for the source, only the output flow, and for the sink just the input flow). This method requires as argument an object implementing the `SimulationObserver` interface.
+The `simulate()` method of class `HSystem`, performs the flow computations for each element in the system starting from the source (for the source, only the output flow, and for the sink just the input flow). This method requires as argument an object implementing the `SimulationObserver` interface.
 
-When, during simulation, the input and output flows are known for a given element then method `notifyFlow()` of the observer object must be called passing the element type (the name of the class, e.g. `"Source"`), the name, the input flow, and the output flows; if any of the flows is not defined (e.g. for the input for `Source` and output for `Sink`), the constant `NO_FLOW` defined in the interface can be used.
+When, during simulation, the input and output flows are known for a given element then method `notifyFlow()` of the observer object must be called passing the element type (the name of the class, e.g. `"Source"`), the name, the input flow, and the output flows; if any of the flows is not defined (e.g. for the input for `Source` and output for `Sink`), the constant `NO_FLOW` defined in the interface can be used. The method is invoked once per element as soon as input and output are known, before the output elements.
 
 Hints:
 
@@ -74,7 +76,7 @@ E.g. `if( element instanceof Source )` checks if reference `element` points to a
 
 Class `Multisplit` represents an extension of class `Split` that allows multiple outputs. The constructor accepts, in addition to the name, the number of outputs.
 
-The method `connect()` accepts two arguments: the element to be connected, and the output number to connect it to. Outputs are numbered starting from 0.
+The method `connect()` accepts two arguments: the element to be connected, and the output number to connect it to. Outputs are numbered starting from 0. If invoked on an already connected output it overwrites the previous value.
 
 To find out which elements are connected to the outputs of a multi-split, method `getOutputs()` can be used; it returns an array of the connected elements. If no elements is connected to an output, the corresponding item in the array is set to `null`.
 In preparation for the simulation method `setProportions()` can be used; it accepts a series of `double` values that define the proportion according to which the input flow is divided among the outputs.
@@ -108,13 +110,20 @@ deleting the `Tap` "R" should produce the following system:
                         +-> [sink B]Sink
 ```
 
+Hints:
+
+- 👉 You can safely assume that the name of the elements are unique in the system.
+
+
 ## R7. Maximum flow rate and related alarms
 
 The class `Element` has a method `setMaxFlow()`, which takes as input parameter a real number, representing the maximum flow rate of an element. If an element takes in input a flow greater than its max flow rate, the element is in danger of breaking down. For `Source` objects, since they do not have any input, calls to the `setMaxFlow()` method should not have any effect.
 
 The `HSystem` class contains an overload of method `simulate()`, that accepts an additional boolean argument `enableMaxFlowCheck`: if this latter method is `true` maximum flow checks should be performed.
 The method accepts as first argument and object implementing the `SimulationObserver` interface. 
-Whenever an element's input flow is greater than its maximum allowed flow, the simulation calls the method `notifyFlowError()` of the observer to notify an error. The notification method accepts as arguments the element type (class name), the name, the input flow, and the maximum flow rate.
+Whenever an element's input flow is strictly greater than its maximum allowed flow, the simulation calls the method `notifyFlowError()` of the observer to notify an error. The notification method accepts as arguments the element type (class name), the name, the input flow, and the maximum flow rate. If no value is provided for the max flow is is considered to be illimitate. 
+
+
 
 ## R8. Fluent builder
 
@@ -137,9 +146,9 @@ As far as the system layout is concerned the following methods can be used:
 - when a split or multisplit is linked, the different outputs can be specified calling the method `withOutputs()` that introduces all the outputs:
     - the outputs can be defined using the `linkTo..` methods
 
-- to specify the next output to a (multi)split the method `then()` must be used
+- to specify the next output to a (multi)split the method `then()` must be used, the method should be called *n-1* times where *n* is the number of outputs
 
-- to indicate that all outputs for a (multi)split have been defined the method `done()` can be used
+- to indicate that all outputs for a (multi)split have been defined the method `done()` can be used, after it is called the last node is the one upstream the (multi)split,
 
 - eventually method `complete()` can be used to get the system object.
 
@@ -172,14 +181,14 @@ produces the following system:
                          +-> [S4]Sink
 ```
 
-As far as the simulation parameters, the following method can be used right after the corresponding element has been defined:
+As far as the simulation parameters are concerned, the following methods can be used right after the corresponding latest element that has been defined:
 
 - `open()` and `closed()` to define the status of a tap,
 - `withFlow()` to define the flow of a source,
 - `withProportions()` to define the proportions of a multisplit.
 
-Concerning the maximum flow, the method `maxFlow()` can be used after an element to define the maximum allowed flow.
+Concerning the maximum flow, the method `maxFlow()` can be used after an element to define the relative maximum allowed flow.
 
 ---
 
-Version 2.0.0 - 2025-03-16
+Version 2.1.0 - 2025-10-19

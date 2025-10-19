@@ -1,12 +1,11 @@
 package example;
 import hydraulic.*;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import org.junit.Before;
-import org.junit.Test;
-
-public class TestExampleExt {
+class TestExampleExt {
 	private HSystem s;
 	private Source src;
 	private Element t;
@@ -17,8 +16,8 @@ public class TestExampleExt {
 	private Tap r;
 	private Multisplit ms;
 
-	@Before
-	public void setUp(){
+	@BeforeEach
+	void setUp(){
 		s = new HSystem();
 
 		src = new Source("Src");
@@ -51,28 +50,28 @@ public class TestExampleExt {
 	}
 
 	@Test
-	public void testR5(){
+	void testR5(){
 		// simulation parameters are then defined
 		src.setFlow(20);
 		r.setOpen(true);
 		ms.setProportions(.25,.35,.40);
-		
+
 		// simulation starts
 		PrintingObserver obs = new PrintingObserver();
 		s.simulate(obs);
-		assertTrue("Expected at least 8 notifications but received just " + obs.getCount(), 
-				   obs.getCount() >= 8);
+		assertTrue(obs.getCount() >= 8, 
+				"Expected at least 8 notifications but received just " + obs.getCount());
 	}
 
 	@Test
-	public void testR6(){
+	void testR6(){
 		// delete the tap
 		s.deleteElement("R");
-		assertSame("Output of src should be t.",ms,src.getOutput());
+		assertSame(ms, src.getOutput(), "Output of src should be t.");
 	}
 
 	@Test
-	public void testR7(){
+	void testR7(){
 		src.setFlow(20);
 		r.setOpen(true);
 		ms.setProportions(.25,.35,.40);
@@ -86,12 +85,12 @@ public class TestExampleExt {
 		sinkD.setMaxFlow(8);
 		PrintingObserver obs = new PrintingObserver();
 		s.simulate(obs,true);
-		assertEquals("Missing some simulation notification.", 8, obs.getCount());
-		assertEquals("Error notification not received", 1, obs.getErrorCount());
+		assertEquals(8, obs.getCount(), "Missing some simulation notification.");
+		assertEquals(1, obs.getErrorCount(), "Error notification not received");
 	}
 
 	@Test
-	public void testR8(){
+	void testR8(){
 		double flow = 100.0;
 		double[] props = {0.25,0.35,0.40};
 
@@ -106,21 +105,20 @@ public class TestExampleExt {
 			then().linkToSink("S4").
 		complete();
 
-		assertNotNull("Builder did not return any system.", hs);
+		assertNotNull(hs, "Builder did not return any system.");
 
-		assertEquals("Wrong number of elements in system " + hs, 7, hs.size());
+		assertEquals(7, hs.size(), "Wrong number of elements in system " + hs);
 
 		for(Element e : hs.getElements()){
 			if("MS".equals(e.getName())){
-				assertEquals("Wring number of outputs in multi-split.",
-							 3, e.getOutputs().length);
+				assertEquals(3, e.getOutputs().length, 
+					"Wrong number of outputs in multi-split.");
 			}
 		}
 
 		PrintingObserver obs = new PrintingObserver();
 		hs.simulate(obs);
-		assertTrue("Expected at least 7 notifications but received just " + obs.getCount(), 
-				   obs.getCount() >= 7);
+		assertTrue(obs.getCount() >= 7, 
+			"Expected at least 7 notifications but received just " + obs.getCount());
 	}
-
 }

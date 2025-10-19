@@ -2,7 +2,7 @@ package hydraulic;
 
 /**
  * Main class that acts as a container of the elements for
- * the simulation of an hydraulics system 
+ * the simulation of a hydraulics system
  * 
  */
 public class HSystem {
@@ -18,7 +18,7 @@ public class HSystem {
 	}
 
 	/**
-	 * returns the number of element currently present in the system
+	 * returns the number of elements currently present in the system
 	 * 
 	 * @return count of elements
 	 */
@@ -40,13 +40,11 @@ public class HSystem {
 
 // R4
 	/**
-	 * starts the simulation of the system
-	 * 
-	 * The notification about the simulations are sent
+	 * Starts the simulation of the system.
+	 * The notifications about the simulations are sent
 	 * to an observer object
-	 * 
-	 * Before starting simulation the parameters of the
-	 * elements of the system must be defined
+	 * Before starting simulation, the parameters of the
+	 * elements in the system must be defined
 	 * 
 	 * @param observer the observer receiving notifications
 	 */
@@ -67,13 +65,11 @@ public class HSystem {
 
 // R7
 	/**
-	 * starts the simulation of the system; if {@code enableMaxFlowCheck} is {@code true},
-	 * checks also the elements maximum flows against the input flow
-	 * 
-	 * If {@code enableMaxFlowCheck} is {@code false}  a normals simulation as
-	 * the method {@link #simulate(SimulationObserver)} is performed
-	 * 
-	 * Before performing a checked simulation the max flows of the elements in thes
+	 * Starts the simulation of the system; if {@code enableMaxFlowCheck} is {@code true},
+	 * checks also the elements maximum flows against the input flow.
+	 * If {@code enableMaxFlowCheck} is {@code false}  a normal simulation as
+	 * the method {@link #simulate(SimulationObserver)} is performed.
+	 * Before performing a checked simulation, the max flows of the elements in the
 	 * system must be defined.
 	 */
 	public void simulate(SimulationObserver observer, boolean enableMaxFlowCheck) {

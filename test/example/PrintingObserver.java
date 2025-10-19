@@ -7,8 +7,7 @@ import java.util.Arrays;
 /**
  * Sample implementation of {@link SimulationObserver}.
  * This simulation observer simply prints out the notification info
- * and keeps count of how many notification it received.
- * 
+ * and keeps count of how many notifications it received.
  * This class can be used for debugging and testing purposes.
  *  
  */
@@ -20,13 +19,13 @@ public class PrintingObserver implements SimulationObserver {
 	public void notify(Level level, String type, String name, double inFlow, double... flows) {
 		switch(level) {
 		case STATUS:
-			System.out.println(type + " " + name + ": ");
-			if(exists(inFlow)) System.out.println("\t-> in flow=" + inFlow);
-			if(exists(flows)) System.out.println("\t<- out flow=" + Arrays.toString(flows));
+			IO.println(type + " " + name + ": ");
+			if(exists(inFlow)) IO.println("\t-> in flow=" + inFlow);
+			if(exists(flows)) IO.println("\t<- out flow=" + Arrays.toString(flows));
 			countNotifications++;
 			break;
 		case ERROR:
-			System.err.println(type + " " + name + " inFlow is " + inFlow + " but maximum flow is " + flows[0]);
+			IO.println("ERROR: " + type + " " + name + " inFlow is " + inFlow + " but maximum flow is " + flows[0]);
 			countErrorNotifications++;
 			break;
 		}
@@ -60,9 +59,8 @@ public class PrintingObserver implements SimulationObserver {
 	static boolean exists(double... flows) {
 		boolean res=true;
 		for(double f : flows) {
-			res &= f != SimulationObserver.NO_FLOW;
+			res &= ! Double.isNaN(f);
 		}
 		return res;
 	}
-
 }

@@ -15,22 +15,23 @@ Un sistema idraulico è rappresentato da un oggetto di classe `HSystem`; questa 
 
 Il metodo `size()` restituisce il numero di elementi aggiunti sinora al sistema.
 
-Tramite il metodo `getElements()` è possibile ottenere un array contenente tutti e soli gli elementi presenti nel sistema, questo metodo restituisce un array di `Element`.
+Tramite il metodo `getElements()` è possibile ottenere un array contenente tutti e soli gli elementi presenti nel sistema, questo metodo restituisce un array di `Element` nell'ordine di inserimento.
 
 Tutti gli elementi hanno un nome che può essere letto tramite il metodo `getName()`.
 
 Suggerimenti:
 
-- 👉 si assuma che il numero massimo di elementi di un sistema idraulico sia 100. 
+- 👉 si assuma che il numero massimo di elementi di un sistema idraulico sia 100.
+- 👉 si assuma che ciscun elemento possa essere aggiunto al più una volta.
 
 
 ## R2: Elementi semplici
 
 Sono definiti tre tipi di elementi semplici: sorgente, rubinetto e scarico, che sono rispettivamente rappresentati dalle classi `Source`, `Tap` e `Sink`.
 
-È possibile connettere l'uscita di un elemento all'ingresso di un altro tramite il metodo `connect()`; il metodo riceve come parametro l'elemento al cui ingresso deve essere connessa l'uscita dell'elemento sui cui è invocato: ad esempio, `a.connect(b);` connette l'uscita di `a` all'ingresso di `b`. Il metodo `connect()` se invocato su un oggetto `Sink` non ha nessun effetto.
+È possibile connettere l'uscita di un elemento all'ingresso di un altro tramite il metodo `connect()`; il metodo riceve come parametro l'elemento al cui ingresso deve essere connessa l'uscita dell'elemento sui cui è invocato: ad esempio, `a.connect(b);` connette l'uscita di `a` all'ingresso di `b`. Il metodo `connect()` se invocato su un oggetto `Sink` non ha nessun effetto. Se invocato su un output già connesso sovrascrive.
 
-Dato un elemento semplice qualunque, è possibile sapere a quale altro elemento è connessa la sua uscita, tramite il metodo `getOutput()` che restituisce un riferimento di tipo `Element`.
+Dato un elemento semplice qualunque, è possibile sapere a quale altro elemento è connessa la sua uscita, tramite il metodo `getOutput()` che restituisce un riferimento di tipo `Element`. Per un `Sink` restituisce `null`.
 
 
 ## R3: Elementi complessi
@@ -53,9 +54,9 @@ Durante la fase si setup è possibile:
 
 Per i raccordi a *T* la portata in ingresso viene ripartita equamente tra le due uscite.
 
-Il metodo `simulate()` della classe `HSystem`, effettua i calcoli di portata a partire da ogni sorgente e notifica, per ogni elemento: il nome e le portate in ingresso e in uscita. Questo metodo richiede come parametro un oggetto che implementa l'interfaccia `SimulationObserver`, che presenta un unico metodo.
+Il metodo `simulate()` della classe `HSystem`, effettua i calcoli di portata a partire dalla sorgente e notifica, per ogni elemento: il nome e le portate in ingresso e in uscita. Questo metodo richiede come parametro un oggetto che implementa l'interfaccia `SimulationObserver`, che presenta un unico metodo.
 
-Quando, durante la simulazione, risultano noti i flussi in entrata e in uscita per un elemento, deve essere invocato il metodo `notifyFlow()` dell'*observer* passando il tipo di elemento (nome della classe), il nome dell'elemento, e i flussi in ingresso e uscita; se un flusso non è definito (ad es. per ingresso per `Source` e uscita per `Sink`) si usa la costante `NO_FLOW` definita nell'interfaccia.
+Quando, durante la simulazione, risultano noti i flussi in entrata e in uscita per un elemento, deve essere invocato il metodo `notifyFlow()` dell'*observer* passando il tipo di elemento (nome della classe), il nome dell'elemento, e i flussi in ingresso e uscita; se un flusso non è definito (ad es. per ingresso per `Source` e uscita per `Sink`) si usa la costante `NO_FLOW` definita nell'interfaccia. Questo metodo deve essere invocato una sola volta per ogni elemento, non appena noti input e output, prima degli elementi a valle.
 
 Suggerimenti:
 
@@ -110,11 +111,16 @@ dopo l'eliminazione di `R` dovrebbe diventare il seguente:
 ```
 
 
+Suggerimenti:
+
+- 👉 Si asuma che i nomi degli elementi siano unici nel sistema idraulico.
+
+
 ## R7. Portata massima elementi e allarmi
 
 La classe Element offre il metodo `setMaxFlow()`, che accetta come parametro un numero reale che rappresenta la portata massima di un elemento. Se un elemento riceve una portata in ingresso maggiore della portata massima, l'elemento rischia di rompersi. Per gli oggetti di classe `Source`, non avendo questi ultimi alcun ingresso, le chiamate al metodo `setMaxFlow()` non devono sortire alcun effetto.
 
-La classe `HSystem` contiene un overload del metodo `simulate()` che accetta come parametro il valore booleano `enableMaxFlowCheck`: se quest'ultimo è settato a vero, occorre effettuare i controlli sulla portata massima. Il metodo accetta come primo parametro un oggetto che implementa l'interfaccia `SimulationObserver`; quando l'input flow di un elemento è maggiore del suo flusso massimo consentito, occorre notificare l'errore invocando il metodo `notifyFlowError()` dell'osservatore, passando il tipo di elemento (nome della classe), il nome dell'elemento, il flusso in ingresso e la sua portata massima.
+La classe `HSystem` contiene un overload del metodo `simulate()` che accetta come parametro il valore booleano `enableMaxFlowCheck`: se quest'ultimo è settato a vero, occorre effettuare i controlli sulla portata massima. Il metodo accetta come primo parametro un oggetto che implementa l'interfaccia `SimulationObserver`; quando l'input flow di un elemento è maggiore del suo flusso massimo consentito, occorre notificare l'errore invocando il metodo `notifyFlowError()` dell'osservatore, passando il tipo di elemento (nome della classe), il nome dell'elemento, il flusso in ingresso e la sua portata massima. Se non viene fornito alcun valore per il flusso massimo è da considerarsi illimitato.
 
 
 ## R8. Fluent builder
@@ -139,9 +145,9 @@ Per quanto riguarda la struttura del systema, i seguenti metodi sono disponibili
 - quando uno split o un multisplit viene creato, le differenti uscite possono essere specificate con il metodo `withOutputs()` che introduce tutti gli elementi in uscita:
     - gli elementi collgati alle uscite sono definiti con i metodi `linkTo..` descritti sopra
 
-- per indicare l'elemento per la prossima uscita di un (multi)split is usa il metodo `then()`
+- per indicare l'elemento per la prossima uscita di un (multi)split is usa il metodo `then()`, il metodo dovrebbe essere chiamato *n-1* volte dove *n* è il numero di output dello (multi)split;
 
-- per indicare che tutte le uscite di un (multi)split sono state collegate si usa il metodo `done()`
+- per indicare che tutte le uscite di un (multi)split sono state collegate si usa il metodo `done()`, dopo la sua chiamata l'elemento precedente torna ad essere quello a monte dello (multi)split;
 
 - alla fine il metodo `complete()` può essere usato per ottenere l'oggetto `HSystem` costruito.
 
@@ -184,4 +190,4 @@ Infine, per il controllo dei flussi massimi, il metodo `maxFlow()` può essere u
 
 ---
 
-Versione 2.0.0 - 2025-03-16
+Versione 2.1.0 - 2025-10-19
