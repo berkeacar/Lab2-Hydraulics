@@ -1,163 +1,131 @@
 package hydraulic;
 
-/**
- * Hydraulics system builder providing a fluent API
- */
 public class HBuilder {
+    public static final int MAX_DEPTH = 10;
 
-    /**
-     * Add a source element with the given name
-     * 
-     * @param name name of the source element to be added
-     * @return the builder itself for chaining 
-     */
+    private HSystem system;
+    private Element latest;
+
+    private int outputIndex = 0;
+    private Element[] parent = new Element[MAX_DEPTH];
+    private int[] count = new int[MAX_DEPTH];
+    private int topParent = -1;
+    private boolean splitOutput = false;
+
+    private void pushParent(Element e) {
+        parent[++topParent] = e;
+        count[topParent] = outputIndex;
+        outputIndex = 0;
+    }
+
+    private Element popParent() {
+        outputIndex = count[topParent];
+        return parent[topParent--];
+    }
+
+    private Element currentParent() {
+        return parent[topParent];
+    }
+
+    public HBuilder() {
+        this.system = new HSystem();
+    }
+
     public HBuilder addSource(String name) {
-        //TODO: to be implemented
+        Source src = new Source(name);
+        system.addElement(src);
+        latest = src;
         return this;
     }
 
-    /**
-     * returns the hydraulic system built with the previous operations
-     * 
-     * @return the hydraulic system
-     */
-    public HSystem complete() {
-        //TODO: to be implemented
-        return null;
-    }
-
-    /**
-     * creates a new tap and links it to the previous element
-     * 
-     * @param name name of the tap
-     * @return the builder itself for chaining 
-     */
-    public HBuilder linkToTap(String name) {
-        //TODO: to be implemented
-        return this;
-    }
-
-    /**
-     * creates a sink and link it to the previous element
-     * @param name name of the sink
-     * @return the builder itself for chaining 
-     */
-    public HBuilder linkToSink(String name) {
-        //TODO: to be implemented
-        return this;
-    }
-
-    /**
-     * creates a split and links it to the previous element
-     * @param name of the split
-     * @return the builder itself for chaining 
-     */
-    public HBuilder linkToSplit(String name) {
-        //TODO: to be implemented
-        return this;
-    }
-
-    /**
-     * creates a multisplit and links it to the previous element
-     * @param name name of the multisplit
-     * @param numOutput the number of output of the multisplit
-     * @return the builder itself for chaining 
-     */
-    public HBuilder linkToMultisplit(String name, int numOutput) {
-        //TODO: to be implemented
-        return this;
-    }
-
-    /**
-     * introduces the elements connected to the first output 
-     * of the latest split/multisplit.
-     * The element connected to the following outputs are 
-     * introduced by {@link #then()}.
-     * 
-     * @return the builder itself for chaining 
-     */
-    public HBuilder withOutputs() {
-        //TODO: to be implemented
-        return this;     
-    }
-
-    /**
-     * inform the builder that the next element will be
-     * linked to the successive output of the previous split or multisplit.
-     * The element connected to the first output is
-     * introduced by {@link #withOutputs()}.
-     * 
-     * @return the builder itself for chaining 
-     */
-    public HBuilder then() {
-        //TODO: to be implemented
-        return this;
-    }
-
-    /**
-     * completes the definition of elements connected
-     * to outputs of a split/multisplit. 
-     * 
-     * @return the builder itself for chaining 
-     */
-    public HBuilder done() {
-        //TODO: to be implemented
-        return this;
-    }
-
-    /**
-     * define the flow of the previous source
-     * 
-     * @param flow flow used in the simulation
-     * @return the builder itself for chaining 
-     */
     public HBuilder withFlow(double flow) {
-        //TODO: to be implemented
+        if (latest instanceof Source src) {
+            src.setFlow(flow);
+        }
         return this;
     }
 
-    /**
-     * define the status of a tap as open,
-     * it will be used in the simulation
-     * 
-     * @return the builder itself for chaining 
-     */
+    public HSystem complete() {
+        return system;
+    }
+
+    private void link(Element e) {
+        system.addElement(e);
+        if (splitOutput) {
+            currentParent().connect(e, outputIndex);
+        } else {
+            latest.connect(e);
+        }
+        latest = e;
+        splitOutput = false;
+    }
+
+    public HBuilder linkToTap(String name) {
+        Tap t = new Tap(name);
+        link(t);
+        return this;
+    }
+
+    public HBuilder linkToSink(String name) {
+        Sink s = new Sink(name);
+        link(s);
+        return this;
+    }
+
+    public HBuilder linkToSplit(String name) {
+        Split t = new Split(name);
+        link(t);
+        return this;
+    }
+
+    public HBuilder then() {
+        splitOutput = true;
+        outputIndex++;
+        return this;
+    }
+
+    public HBuilder withOutputs() {
+        pushParent(latest);
+        splitOutput = true;
+        return this;
+    }
+
     public HBuilder open() {
-        //TODO: to be implemented
+        if (latest instanceof Tap tap) {
+            tap.setOpen(true);
+        }
         return this;
     }
 
-    /**
-     * define the status of a tap as closed,
-     * it will be used in the simulation
-     * 
-     * @return the builder itself for chaining 
-     */
     public HBuilder closed() {
-        //TODO: to be implemented
+        if (latest instanceof Tap tap) {
+            tap.setOpen(false);
+        }
         return this;
     }
 
-    /**
-     * define the proportions of input flow distributed
-     * to each output of the preceding a multisplit
-     * 
-     * @param props the proportions
-     * @return the builder itself for chaining 
-     */
+    public HBuilder linkToMultisplit(String name, int numOutput) {
+        Multisplit t = new Multisplit(name, numOutput);
+        outputIndex = 0;
+        link(t);
+        return this;
+    }
+
+    // dikkat: adı README’deki gibi yanlış yazılmış: withPropotions
     public HBuilder withPropotions(double[] props) {
-        //TODO: to be implemented
+        if (latest instanceof Multisplit ms) {
+            ms.setProportions(props);
+        }
         return this;
     }
 
-    /**
-     * define the maximum flow theshold for the previous element
-     * 
-     * @param max flow threshold
-     * @return the builder itself for chaining 
-     */
+    public HBuilder done() {
+        popParent();
+        return this;
+    }
+
     public HBuilder maxFlow(double max) {
-        //TODO: to be implemented
+        latest.setMaxFlow(max);
         return this;
     }
 }

@@ -1,99 +1,122 @@
 package hydraulic;
 
+import java.util.Arrays;
 
-/**
- * Represents the generic abstract element of an hydraulics system.
- * It is the base class for all elements.
- *
- * Any element can be connect to a downstream element
- * using the method {@link #connect(Element) connect()}.
- * 
- * The class is abstract since it is not intended to be instantiated,
- * though all methods are defined to make subclass implementation easier.
- */
 public abstract class Element {
-	
-	/**
-	 * getter method for the name of the element
-	 * 
-	 * @return the name of the element
-	 */
-	public String getName() {
-		return null;
-	}
-	
-	/**
-	 * Connects this element to a given element.
-	 * The given element will be connected downstream of this element
-	 * 
-	 * In case of element with multiple outputs this method operates on the first one,
-	 * it is equivalent to calling {@code connect(elem,0)}. 
-	 * 
-	 * @param elem the element that will be placed downstream
-	 */
-	public void connect(Element elem) {
-		// does nothing by default
-	}
-	
-	/**
-	 * Connects a specific output of this element to a given element.
-	 * The given element will be connected downstream of this element
-	 * 
-	 * @param elem the element that will be placed downstream
-	 * @param index the output index that will be used for the connection
-	 */
-	public void connect(Element elem, int index){
-		// does nothing by default
-	}
-	
-	/**
-	 * Retrieves the single element connected downstream of this element
-	 * 
-	 * @return downstream element
-	 */
-	public Element getOutput(){
-		return null;
-	}
 
-	/**
-	 * Retrieves the elements connected downstream of this element
-	 * 
-	 * @return downstream element
-	 */
-	public Element[] getOutputs(){
-		return null;
-	}
-	
-	/**
-	 * Defines the maximum input flow acceptable for this element
-	 * 
-	 * @param maxFlow maximum allowed input flow
-	 */
-	public void setMaxFlow(double maxFlow) {
-		// does nothing by default
-	}
-
-	protected static String pad(String current, String down){
-		int n = current.length();
-		final String fmt = "\n%"+n+"s";
-		return current + down.replace("\n", fmt.formatted("") );
-	}
-
-	@Override
-	public String toString(){
-		String res = "[%s] ".formatted(getName());
-		Element[] out = getOutputs();
-		if( out != null){
-			StringBuilder buffer = new StringBuilder();
-			for(int i=0; i<out.length; ++i) {
-				if(i>0) buffer.append("\n");
-				if (out[i] == null) buffer.append("+-> *");
-				else buffer.append(pad("+-> ", out[i].toString()));
-			}
-			res = pad(res,buffer.toString());
-		}
-		return res;
-	}
+    private final String name;
+    private final Element[] outputs;
+    private Element input;
+    private double maxFlow = Double.POSITIVE_INFINITY;
 
 
+    protected Element(String name) {
+        this(name, 1);
+    }
+
+    protected Element(String name, int outputCount) {
+        this.name = name;
+        this.outputs = new Element[outputCount];
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void connect(Element elem) {
+        connect(elem, 0);
+    }
+
+    public void connect(Element elem, int index) {
+        outputs[index] = elem;
+        if (elem != null) {
+            elem.input = this;
+        }
+    }
+
+    public Element getOutput() {
+        return outputs.length == 0 ? null : outputs[0];
+    }
+
+    public Element[] getOutputs() {
+        return Arrays.copyOf(outputs, outputs.length);
+    }
+
+    public void setMaxFlow(double maxFlow) {
+        this.maxFlow = maxFlow;
+    }
+	protected double getMaxFlow() {
+    return maxFlow;
+}
+
+    
+
+
+    abstract void simulate(SimulationObserver observer, double inFlow, boolean enableMaxFlowCheck);
+
+    protected static String pad(String current, String down) {
+        int n = current.length();
+        String fmt = "\n%" + n + "s";
+        return current + down.replace("\n", String.format(fmt, ""));
+    }
+
+    @Override
+    public String toString() {
+        String result = "[%s] ".formatted(getName());
+        Element[] outs = getOutputs();
+        if (outs != null) {
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < outs.length; i++) {
+                if (i > 0) {
+                    b.append("\n");
+                }
+                if (outs[i] == null) {
+                    b.append("+-> *");
+                } else {
+                    b.append(pad("+-> ", outs[i].toString()));
+                }
+            }
+            result = pad(result, b.toString());
+        }
+        return result;
+    }
+
+    Element getInput() {
+        return input;
+    }
+
+    public void replaceWith(Element current, Element output) {
+        for (int i = 0; i < outputs.length; i++) {
+            if (outputs[i] == current) {
+                outputs[i] = output;
+                if (output != null) {
+                    output.input = this;
+                }
+            }
+        }
+    }
+
+    public boolean selfRemove() {
+        int nonNull = 0;
+        Element last = null;
+        for (Element e : outputs) {
+            if (e != null) {
+                nonNull++;
+                last = e;
+            }
+        }
+        if (this instanceof Split || this instanceof Multisplit) {
+            if (nonNull > 1) {
+                return false;
+            }
+        }
+        Element upstream = input;
+        if (upstream != null) {
+            upstream.replaceWith(this, last);
+        }
+        if (last != null) {
+            last.input = upstream;
+        }
+        return true;
+    }
 }

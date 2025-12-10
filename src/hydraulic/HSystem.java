@@ -1,89 +1,88 @@
 package hydraulic;
 
-/**
- * Main class that acts as a container of the elements for
- * the simulation of a hydraulics system
- * 
- */
+import java.util.Arrays;
+
 public class HSystem {
 
-// R1
-	/**
-	 * Adds a new element to the system
-	 * 
-	 * @param elem the new element to be added to the system
-	 */
-	public void addElement(Element elem){
-		//TODO: to be implemented
-	}
+    private Element[] elements = new Element[100];
+    private int size;
 
-	/**
-	 * returns the number of elements currently present in the system
-	 * 
-	 * @return count of elements
-	 */
-	public int size() {
-        // TODO: to be implemented
-		return -1;
+    public void addElement(Element elem) {
+        if (size == elements.length) {
+            elements = Arrays.copyOf(elements, elements.length * 2);
+        }
+        elements[size++] = elem;
     }
 
-	/**
-	 * returns the element added so far to the system
-	 * 
-	 * @return an array of elements whose length is equal to 
-	 * 							the number of added elements
-	 */
-	public Element[] getElements(){
-		//TODO: to be implemented
-		return null;
-	}
+    public int size() {
+        return size;
+    }
 
-// R4
-	/**
-	 * Starts the simulation of the system.
-	 * The notifications about the simulations are sent
-	 * to an observer object
-	 * Before starting simulation, the parameters of the
-	 * elements in the system must be defined
-	 * 
-	 * @param observer the observer receiving notifications
-	 */
-	public void simulate(SimulationObserver observer){
-		//TODO: to be implemented
-	}
+    public Element[] getElements() {
+        return Arrays.copyOf(elements, size);
+    }
 
+    public void simulate(SimulationObserver observer) {
+        simulate(observer, false);
+    }
 
-// R6
-	/**
-	 * Deletes a previously added element 
-	 * with the given name from the system
-	 */
-	public boolean deleteElement(String name) {
-		//TODO: to be implemented
-		return false;
-	}
+    @Override
+    public String toString() {
+        for (int i = 0; i < size; i++) {
+            Element e = elements[i];
+            if (e instanceof Source) {
+                return e.toString();
+            }
+        }
+        return "";
+    }
 
-// R7
-	/**
-	 * Starts the simulation of the system; if {@code enableMaxFlowCheck} is {@code true},
-	 * checks also the elements maximum flows against the input flow.
-	 * If {@code enableMaxFlowCheck} is {@code false}  a normal simulation as
-	 * the method {@link #simulate(SimulationObserver)} is performed.
-	 * Before performing a checked simulation, the max flows of the elements in the
-	 * system must be defined.
-	 */
-	public void simulate(SimulationObserver observer, boolean enableMaxFlowCheck) {
-		//TODO: to be implemented
-	}
+    public boolean deleteElement(String name) {
+        Element current = findElement(name);
+        if (current == null) {
+            return false;
+        }
+        if (!current.selfRemove()) {
+            return false;
+        }
+        remove(current);
+        return true;
+    }
 
-// R8
-	/**
-	 * creates a new builder that can be used to create a 
-	 * hydraulic system through a fluent API 
-	 * 
-	 * @return the builder object
-	 */
+    private Element findElement(String name) {
+        for (int i = 0; i < size; i++) {
+            Element e = elements[i];
+            if (e != null && e.getName().equals(name)) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    private void remove(Element target) {
+        boolean shift = false;
+        for (int i = 0; i < size - 1; i++) {
+            if (!shift && elements[i] == target) {
+                shift = true;
+            }
+            if (shift) {
+                elements[i] = elements[i + 1];
+            }
+        }
+        elements[size - 1] = null;
+        size--;
+    }
+
+    public void simulate(SimulationObserver observer, boolean enableMaxFlowCheck) {
+        for (int i = 0; i < size; i++) {
+            Element e = elements[i];
+            if (e instanceof Source) {
+                e.simulate(observer, SimulationObserver.NO_FLOW, enableMaxFlowCheck);
+            }
+        }
+    }
+
     public static HBuilder build() {
-		return new HBuilder();
+        return new HBuilder();
     }
 }
